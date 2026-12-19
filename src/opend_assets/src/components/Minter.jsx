@@ -1,24 +1,32 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { opend } from "../../../declarations/opend";
-import { Principal } from "@dfinity/principal";
 import Item from "./Item";
 
 function Minter () {
-
   const { register, handleSubmit } = useForm();
   const [ nftPrincipal, setNftPrincipal ] = useState( "" );
   const [ loaderHidden, setLoaderHidden ] = useState( true );
+  const [ errorMessage, setErrorMessage ] = useState( "" );
 
   async function onSubmit ( data ) {
-    setLoaderHidden( false );
-    const name = data.name;
-    const image = data.image[ 0 ];
-    const imageBytes = [ ...new Uint8Array( await image.arrayBuffer() ) ];
+    const image = data.image && data.image[ 0 ];
+    if ( !image || !data.name || !data.name.trim() ) {
+      setErrorMessage( "Upload an image and enter a collection name." );
+      return;
+    }
 
-    const newNftId = await opend.mintNFT( imageBytes, name );
-    setNftPrincipal( newNftId );
-    setLoaderHidden( true );
+    setErrorMessage( "" );
+    setLoaderHidden( false );
+    try {
+      const imageBytes = [ ...new Uint8Array( await image.arrayBuffer() ) ];
+      const newNftId = await opend.mintNFT( imageBytes, data.name.trim() );
+      setNftPrincipal( newNftId );
+    } catch ( err ) {
+      setErrorMessage( "Mint failed. Start a local dfx replica to mint NFTs." );
+    } finally {
+      setLoaderHidden( true );
+    }
   }
 
   if ( nftPrincipal === "" ) {
@@ -36,7 +44,7 @@ function Minter () {
         <h6 className="form-Typography-root makeStyles-subhead-102 form-Typography-subtitle1 form-Typography-gutterBottom">
           Upload Image
         </h6>
-        <form className="makeStyles-form-109" noValidate="" autoComplete="off">
+        <form className="makeStyles-form-109" noValidate autoComplete="off">
           <div className="upload-container">
             <input
               className="upload"
@@ -59,24 +67,25 @@ function Minter () {
               <fieldset className="PrivateNotchedOutline-root-60 form-OutlinedInput-notchedOutline"></fieldset>
             </div>
           </div>
+          { errorMessage ? <p>{ errorMessage }</p> : null }
           <div className="form-ButtonBase-root form-Chip-root makeStyles-chipBlue-108 form-Chip-clickable">
             <span onClick={ handleSubmit( onSubmit ) } className="form-Chip-label">Mint NFT</span>
           </div>
         </form>
       </div>
     );
-  } else {
-    return (
-      <div className="minter-container">
-        <h3 className="makeStyles-title-99 Typography-h3 form-Typography-gutterBottom">
-          Minted!
-        </h3>
-        <div className="horizontal-center">
-          <Item id={ nftPrincipal.toText() } />
-        </div>
-      </div>
-    );
   }
+
+  return (
+    <div className="minter-container">
+      <h3 className="makeStyles-title-99 Typography-h3 form-Typography-gutterBottom">
+        Minted!
+      </h3>
+      <div className="horizontal-center">
+        <Item id={ nftPrincipal } />
+      </div>
+    </div>
+  );
 }
 
 export default Minter;

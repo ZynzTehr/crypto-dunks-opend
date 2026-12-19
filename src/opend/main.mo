@@ -92,7 +92,7 @@ actor OpenD {
 
     public query func getOriginalOwner( id: Principal ) : async Principal {
         var listing : Listing = switch(mapOfListings.get(id)) {
-            case null return Principal.fromText("");
+            case null return Principal.fromText("2vxsx-fae");
             case (?result) result;
         };
 
@@ -124,6 +124,7 @@ actor OpenD {
             ownedNFTs := List.filter(ownedNFTs, func(elemId : Principal) : Bool {
                 return elemId != id;
             });
+            mapOfOwners.put(ownerId, ownedNFTs);
             addToOwnershipMap(newOwnerId, id);
             return "Success";
         } else {

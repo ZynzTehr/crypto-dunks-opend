@@ -8,7 +8,7 @@
     "prebuild": "npm run copy:types",
     "start": "webpack serve --mode development --env development",
     "prestart": "npm run copy:types",
-    "copy:types": "rsync -avr .dfx/$(echo ${DFX_NETWORK:-'**'})/canisters/** --exclude='assets/' --exclude='idl/' --exclude='*.wasm' --delete src/declarations"
+    "copy:types": "if [ -d .dfx ]; then rsync -avr .dfx/$(echo ${DFX_NETWORK:-'**'})/canisters/** --exclude='assets/' --exclude='idl/' --exclude='*.wasm' --delete src/declarations; else echo 'No .dfx directory found; keeping existing src/declarations.'; fi"
   },
   "devDependencies": {
     "@dfinity/agent": "0.10.3",
@@ -49,9 +49,6 @@
     "react-bootstrap": "^2.1.2",
     "react-dom": "^17.0.2",
     "react-hook-form": "^7.27.1",
-    "react-router-dom": "^5.2.0",
-    "ts-loader": "^9.2.3",
-    "typescript": "^4.3.5",
-    "typescript": "^4.3.5"
+    "react-router-dom": "^5.2.0"
   }
 }
