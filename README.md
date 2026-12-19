@@ -14,6 +14,8 @@ GitHub Pages serves the built UI only; there is no live Motoko canister behind
 it, so `Discover`, `My NFTs`, and `Minter` show offline messages instead of
 on-chain NFTs.
 
+![CryptoDunks / OpenD preview](screenshot.png)
+
 ## Local Setup
 
 1. Install Node.js and `dfx` (`0.9.3` matches `dfx.json`).
