@@ -1,24 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Item from "./Item";
-import { Principal } from "@dfinity/principal";
 
 function Gallery ( props ) {
-
-  const [items, setItems] = useState(null);
-
-  function fetchNFTs () {
-    if (props.id != undefined) {
-      setItems( props.id.map( (nftId) => {
-        return <Item id={ nftId } key={ nftId.toText() } role={ props.role } />;
-      } ) );
-    } else {
-      setItems( null );
-    }
-  }
-
-  useEffect(() => {
-    fetchNFTs();
-  }, []);
+  const items = Array.isArray( props.id )
+    ? props.id.map( ( nftId ) => (
+        <Item id={ nftId } key={ nftId.toText() } role={ props.role } />
+      ) )
+    : null;
 
   return (
     <div className="gallery-view">
@@ -26,7 +14,7 @@ function Gallery ( props ) {
       <div className="disGrid-root disGrid-container disGrid-spacing-xs-2">
         <div className="disGrid-root disGrid-item disGrid-grid-xs-12">
           <div className="disGrid-root disGrid-container disGrid-spacing-xs-5 disGrid-justify-content-xs-center">
-            { items }
+            { props.message ? <p>{ props.message }</p> : items }
           </div>
         </div>
       </div>

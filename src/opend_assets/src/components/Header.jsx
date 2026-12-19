@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import logo from "../../assets/logo.png";
-import { BrowserRouter, Link, Switch, Route } from "react-router-dom";
+import { HashRouter, Link, Switch, Route } from "react-router-dom";
 import homeImage from "../../assets/home-img.png";
 import Minter from "./Minter";
 import Gallery from "./Gallery";
@@ -8,29 +8,37 @@ import { opend } from "../../../declarations/opend";
 import CURRENT_USER_ID from "../index";
 
 function Header () {
-
-  const [ userOwnedGallery, setUserOwnedGallery ] = useState( null );
-  const [ listingGallery, setListingGallery ] = useState( null );
+  const [ userNFTIds, setUserNFTIds ] = useState( null );
+  const [ listedNFTIds, setListedNFTIds ] = useState( null );
+  const [ loadError, setLoadError ] = useState( "" );
 
   async function getNFTs () {
-    const userNFTIds = await opend.getOwnedNFTs( CURRENT_USER_ID );
-    setUserOwnedGallery( <Gallery title="My NFTs" id={ userNFTIds } role="collection" /> );
-
-    const listedNFTIds = await opend.getListedNFTs();
-    setListingGallery( <Gallery title="Discover" id={ listedNFTIds } role="discover" /> );
-  };
+    try {
+      const [ ownedIds, listedIds ] = await Promise.all( [
+        opend.getOwnedNFTs( CURRENT_USER_ID ),
+        opend.getListedNFTs(),
+      ] );
+      setUserNFTIds( ownedIds );
+      setListedNFTIds( listedIds );
+      setLoadError( "" );
+    } catch ( err ) {
+      setUserNFTIds( [] );
+      setListedNFTIds( [] );
+      setLoadError( "Could not reach the OpenD canister. Start a local dfx replica to load NFTs." );
+    }
+  }
 
   useEffect( () => {
     getNFTs();
   }, [] );
 
   return (
-    <BrowserRouter forceRefresh={ true }>
+    <HashRouter>
       <div className="app-root-1">
         <header className="Paper-root AppBar-root AppBar-positionStatic AppBar-colorPrimary Paper-elevation4">
           <div className="Toolbar-root Toolbar-regular header-appBar-13 Toolbar-gutters">
             <div className="header-left-4"></div>
-            <img className="header-logo-11" src={ logo } />
+            <img className="header-logo-11" src={ logo } alt="OpenD logo" />
             <div className="header-vertical-9"></div>
             <Link to="/">
               <h5 className="Typography-root header-logo-text">OpenD</h5>
@@ -57,11 +65,11 @@ function Header () {
       </div>
       <Switch>
         <Route exact path="/" render={ () => <img className="bottom-space" src={ homeImage } alt="Home page image" /> } />
-        <Route path="/discover" render={ () => listingGallery } />
+        <Route path="/discover" render={ () => <Gallery title="Discover" id={ listedNFTIds } role="discover" message={ loadError } /> } />
         <Route path="/minter" component={ Minter } />
-        <Route path="/collection" render={ () => userOwnedGallery } />
+        <Route path="/collection" render={ () => <Gallery title="My NFTs" id={ userNFTIds } role="collection" message={ loadError } /> } />
       </Switch>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
