@@ -1,133 +1,75 @@
-Copyright 2022 London App Brewery LTD (www.appbrewery.com)
+# CryptoDunks / OpenD NFT Marketplace
 
-The code in this tutorial project is licended under the Apache License, Version 2.0 (the "License");
-you may not use this project except in compliance with the License.
-You may obtain a copy of the License at
+Motoko NFT marketplace canisters (`OpenD` and dynamically spawned `NFT` actor
+class) with a React + Webpack frontend built on the Internet Computer (DFINITY
+`dfx 0.9.3`), including the sample CryptoDunks sprites in
+`src/opend_assets/assets/cryptodunks/`.
 
-    http://www.apache.org/licenses/LICENSE-2.0
+## Live Preview
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+Static frontend preview (GitHub Pages):
+[CryptoDunks / OpenD](https://zynztehr.github.io/crypto-dunks-opend/)
 
-Here is the TL;DR version of the above licence:
-https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)
+GitHub Pages serves the built UI only; there is no live Motoko canister behind
+it, so `Discover`, `My NFTs`, and `Minter` show offline messages instead of
+on-chain NFTs.
 
-# To Install and Run the Project
+## Local Setup
 
-1. start local dfx
+1. Install Node.js and `dfx` (`0.9.3` matches `dfx.json`).
+2. Copy `.env.example` to `.env` if you want to store a principal ID locally
+   (`.env` is gitignored):
 
-```
-dfx start --clean
-```
+   ```sh
+   cp .env.example .env
+   ```
 
-2. Run NPM server
+3. Install dependencies:
 
-```
-npm start
-```
+   ```sh
+   npm ci
+   ```
 
-3. Deploy canisters
+4. Build the frontend:
 
-```
-dfx deploy --argument='("CryptoDunks #123", principal "gbdev-tyqsv-hnvqv-7mgz4-4kcfl-wbv6x-6khez-y56gq-uohqs-quomc-uqe", (vec {137; 80; 78; 71; 13; 10; 26; 10; 0; 0; 0; 13; 73; 72; 68; 82; 0; 0; 0; 10; 0; 0; 0; 10; 8; 6; 0; 0; 0; 141; 50; 207; 189; 0; 0; 0; 1; 115; 82; 71; 66; 0; 174; 206; 28; 233; 0; 0; 0; 68; 101; 88; 73; 102; 77; 77; 0; 42; 0; 0; 0; 8; 0; 1; 135; 105; 0; 4; 0; 0; 0; 1; 0; 0; 0; 26; 0; 0; 0; 0; 0; 3; 160; 1; 0; 3; 0; 0; 0; 1; 0; 1; 0; 0; 160; 2; 0; 4; 0; 0; 0; 1; 0; 0; 0; 10; 160; 3; 0; 4; 0; 0; 0; 1; 0; 0; 0; 10; 0; 0; 0; 0; 59; 120; 184; 245; 0; 0; 0; 113; 73; 68; 65; 84; 24; 25; 133; 143; 203; 13; 128; 48; 12; 67; 147; 94; 97; 30; 24; 0; 198; 134; 1; 96; 30; 56; 151; 56; 212; 85; 68; 17; 88; 106; 243; 241; 235; 39; 42; 183; 114; 137; 12; 106; 73; 236; 105; 98; 227; 152; 6; 193; 42; 114; 40; 214; 126; 50; 52; 8; 74; 183; 108; 158; 159; 243; 40; 253; 186; 75; 122; 131; 64; 0; 160; 192; 168; 109; 241; 47; 244; 154; 152; 112; 237; 159; 252; 105; 64; 95; 48; 61; 12; 3; 61; 167; 244; 38; 33; 43; 148; 96; 3; 71; 8; 102; 4; 43; 140; 164; 168; 250; 23; 219; 242; 38; 84; 91; 18; 112; 63; 0; 0; 0; 0; 73; 69; 78; 68; 174; 66; 96; 130;}))'
-```
+   ```sh
+   npm run build
+   ```
 
-4. Head to localhost
+   When `.dfx/` exists, `prebuild` syncs Candid declarations from `.dfx/` into
+   `src/declarations/`. On a fresh clone without `.dfx/`, it keeps the
+   checked-in `src/declarations/`.
 
-http://localhost:8080/
+5. Run locally with a replica (requires `dfx`):
 
-# Minter Else HTML
+   ```sh
+   dfx start --background --clean
+   dfx deploy
+   npm start
+   ```
 
-```
- <div className="minter-container">
-        <h3 className="Typography-root makeStyles-title-99 Typography-h3 form-Typography-gutterBottom">
-          Minted!
-        </h3>
-        <div className="horizontal-center">
-        </div>
-      </div>
+   Then open `http://localhost:8080/`.
 
-```
+6. Mint sample NFTs through the `Minter` tab using the included sprites under
+   `src/opend_assets/assets/cryptodunks/` (`cryptodunk1.png`–`cryptodunk6.png`).
 
-# Loader HTML
+## Known Limitations
 
-```
-<div className="lds-ellipsis">
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-      </div>
-```
+- **No token transfer wired**: `handleBuy` in `Item.jsx` skips the `DANG` token
+  transfer and calls `completePurchase` directly.
+- **No Internet Identity**: `CURRENT_USER_ID` is hardcoded to the anonymous
+  principal (`2vxsx-fae`).
+- **Non-stable canister maps**: `mapOfNFTs`, `mapOfOwners`, and `mapOfListings`
+  in `src/opend/main.mo` are not saved across canister upgrades.
+- **Case-sensitive import on Linux**: `src/opend/main.mo` imports `"../nft/nft"`
+  while the directory is `src/NFT/nft.mo` (works on macOS APFS, fails on Linux).
+- **CI scope**: GitHub Actions runs frontend webpack builds only (`dfx`/`moc`
+  are not installed in CI).
+- **Mainnet deploys cost cycles**: do not run `dfx deploy --network ic` unless
+  you intentionally want to spend cycles.
 
-# Button HTML
+## License
 
-```
-<div className="Chip-root makeStyles-chipBlue-108 Chip-clickable">
-            <span
-              onClick={}
-              className="form-Chip-label"
-            >
-              Sell
-            </span>
-            </div>
-```
-
-# Price Input HTML
-
-```
-<input
-        placeholder="Price in DANG"
-        type="number"
-        className="price-input"
-        value={}
-        onChange={}
-      />
-```
-
-# Price Label HTML
-
-```
-<div className="disButtonBase-root disChip-root makeStyles-price-23 disChip-outlined">
-          <span className="disChip-label">23 DANG</span>
-        </div>
-```
-
-# Creating NFT for Testing
-
-1. Mint an NFT on the command line to get NFT into mapOfNFTs:
-
-```
-dfx canister call opend mint '(vec {137; 80; 78; 71; 13; 10; 26; 10; 0; 0; 0; 13; 73; 72; 68; 82; 0; 0; 0; 10; 0; 0; 0; 10; 8; 6; 0; 0; 0; 141; 50; 207; 189; 0; 0; 0; 1; 115; 82; 71; 66; 0; 174; 206; 28; 233; 0; 0; 0; 68; 101; 88; 73; 102; 77; 77; 0; 42; 0; 0; 0; 8; 0; 1; 135; 105; 0; 4; 0; 0; 0; 1; 0; 0; 0; 26; 0; 0; 0; 0; 0; 3; 160; 1; 0; 3; 0; 0; 0; 1; 0; 1; 0; 0; 160; 2; 0; 4; 0; 0; 0; 1; 0; 0; 0; 10; 160; 3; 0; 4; 0; 0; 0; 1; 0; 0; 0; 10; 0; 0; 0; 0; 59; 120; 184; 245; 0; 0; 0; 113; 73; 68; 65; 84; 24; 25; 133; 143; 203; 13; 128; 48; 12; 67; 147; 94; 97; 30; 24; 0; 198; 134; 1; 96; 30; 56; 151; 56; 212; 85; 68; 17; 88; 106; 243; 241; 235; 39; 42; 183; 114; 137; 12; 106; 73; 236; 105; 98; 227; 152; 6; 193; 42; 114; 40; 214; 126; 50; 52; 8; 74; 183; 108; 158; 159; 243; 40; 253; 186; 75; 122; 131; 64; 0; 160; 192; 168; 109; 241; 47; 244; 154; 152; 112; 237; 159; 252; 105; 64; 95; 48; 61; 12; 3; 61; 167; 244; 38; 33; 43; 148; 96; 3; 71; 8; 102; 4; 43; 140; 164; 168; 250; 23; 219; 242; 38; 84; 91; 18; 112; 63; 0; 0; 0; 0; 73; 69; 78; 68; 174; 66; 96; 130;}, "CryptoDunks #123")'
-```
-
-2. List the item into mapOfListings:
-
-```
-dfx canister call opend listItem '(principal "<REPLACE WITH NFT CANISTER ID>", 2)'
-```
-
-3. Get OpenD canister ID:
-
-```
-dfx canister id opend
-```
-
-4. Transfer NFT to OpenD:
-
-```
-dfx canister call <REPLACE WITH NFT CANISTER ID> transferOwnership '(principal "<REPLACE WITH OPEND CANISTER ID>", true)'
-```
-
-# Conneting to the Token Canister
-
-1. Copy over the token declarations folder
-
-2. Set the token canister id into the <REPLACE WITH TOKEN CANISTER ID>
-
-```
-const dangPrincipal = Principal.fromText("<REPLACE WITH TOKEN CANISTER ID>");
-```
+Copyright 2022 London App Brewery LTD (www.appbrewery.com). Based on the
+Apache License, Version 2.0 tutorial project:
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
